@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lector de PDF con notas</title>
+
+  <!-- App instalable (PWA) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- PDF.js (Mozilla) — copia local, funciona sin internet -->
+  <script src="vendor/pdf.min.js"></script>
+
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar">
+    <button id="btnMenu" class="icon-btn menu-movil" title="Mostrar/ocultar panel">☰</button>
+    <label class="btn-abrir">
+      📂 Abrir PDF
+      <input id="inputPDF" type="file" accept="application/pdf" hidden />
+    </label>
+
+    <span class="doc-nombre" id="docNombre">Ningún documento abierto</span>
+
+    <div class="nav-pagina">
+      <button id="btnAnt" class="icon-btn" title="Página anterior">◀</button>
+      <span id="pagInfo" class="pag-info">– / –</span>
+      <button id="btnSig" class="icon-btn" title="Página siguiente">▶</button>
+    </div>
+
+    <div class="zoom">
+      <button id="btnZoomMenos" class="icon-btn" title="Alejar">−</button>
+      <span id="zoomInfo" class="zoom-info">120%</span>
+      <button id="btnZoomMas" class="icon-btn" title="Acercar">+</button>
+    </div>
+
+    <div class="modos">
+      <button id="btnResaltar" class="btn-modo" title="Selecciona texto y pulsa aquí para resaltarlo">🖍️ Resaltar</button>
+      <button id="btnNota" class="btn-modo" title="Agregar nota en un punto">📝 Nota</button>
+      <button id="btnMarcar" class="btn-modo" title="Marcar esta página">🔖 Marcar página</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div id="overlaySidebar" class="overlay-sidebar"></div>
+    <!-- Barra lateral: Biblioteca / Guardados -->
+    <aside id="sidebar" class="sidebar">
+      <div class="tabs">
+        <button id="tabGuardados" class="tab activa">Guardados</button>
+        <button id="tabBiblioteca" class="tab">Biblioteca</button>
+      </div>
+
+      <div id="panelGuardados" class="panel">
+        <p class="ayuda" id="ayudaGuardados">Abre un PDF y empieza a guardar resaltados, notas y marcadores. Aparecerán aquí, y podrás organizarlos en carpetas.</p>
+        <div id="listaGuardados" class="lista"></div>
+      </div>
+
+      <div id="panelBiblioteca" class="panel oculto">
+        <div class="biblio-barra">
+          <button id="btnExportar" class="btn-mini" title="Archivo .json para respaldar e importar en otros dispositivos">⬇️ Exportar para otros dispositivos (.json)</button>
+          <button id="btnExportarTxt" class="btn-mini" title="Resumen legible de tus notas para leer o imprimir">📄 Exportar resumen legible (.txt)</button>
+          <button id="btnImportar" class="btn-mini" title="Cargar notas desde un archivo .json exportado">⬆️ Importar notas (.json)</button>
+          <input id="inputImport" type="file" accept="application/json,.json" hidden />
+        </div>
+        <p class="ayuda">Documentos que has abierto antes. Al elegir uno, vuelve a abrir su archivo para verlo con tus notas.<br><br>Para pasar notas a otro dispositivo: <strong>Exportar</strong> aquí, guarda el archivo en tu Google Drive, y en el otro equipo usa <strong>Importar</strong>.</p>
+        <div id="listaBiblioteca" class="lista"></div>
+      </div>
+    </aside>
+
+    <!-- Visor de páginas -->
+    <main id="visor" class="visor">
+      <div id="bienvenida" class="bienvenida">
+        <h1>🗂️ Lector de PDF con notas</h1>
+        <p>Abre un PDF con el botón <strong>📂 Abrir PDF</strong> de arriba.</p>
+        <ul>
+          <li>🖍️ <strong>Selecciona</strong> texto con el mouse y pulsa <strong>Resaltar</strong> para marcarlo.</li>
+          <li>📝 Activa <strong>Nota</strong> y haz clic en un punto para dejar un comentario.</li>
+          <li>🔖 Usa <strong>Marcar página</strong> para guardar páginas importantes.</li>
+          <li>📌 Todo lo guardado aparece a la izquierda; al tocarlo, te lleva al punto exacto.</li>
+        </ul>
+      </div>
+    </main>
+  </div>
+
+  <!-- Editor de nota / comentario -->
+  <div id="modalNota" class="modal oculto">
+    <div class="modal-caja">
+      <h3 id="modalTitulo">Nueva nota</h3>
+      <textarea id="modalTexto" class="modal-texto" placeholder="Escribe tu comentario…"></textarea>
+      <input id="modalCategoria" class="modal-input" list="listaCategorias"
+             placeholder="📁 Carpeta — usa / para subcarpetas (ej: Licitación A / Plazos)" />
+      <datalist id="listaCategorias"></datalist>
+      <div class="modal-colores" id="modalColores"></div>
+      <div class="modal-acciones">
+        <button id="modalEliminar" class="btn-sec-rojo oculto">Eliminar</button>
+        <span style="flex:1"></span>
+        <button id="modalCancelar" class="btn-sec">Cancelar</button>
+        <button id="modalGuardar" class="btn-primario">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Registrar el service worker (permite instalar la app y usarla sin conexión)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Herramientas de desarrollo (no van a la web)
+pdfjs-node/
+analizar.js
+node_modules/
+*.log
+_*.txt
